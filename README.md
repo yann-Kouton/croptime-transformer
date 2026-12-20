@@ -39,5 +39,8 @@ pip install -r requirements.txt
 ## Références
 Sainte Fare Garnot et al., U-TAE (ICCV 2021) et pixel-set encoder (CVPR 2020), dépôt PASTIS (MIT) dont nous réutilisons `pad_collate` et l'encodage des dates.
 
+## Contribuer
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour la répartition du travail, les branches et les règles de rigueur.
+
 ## Auteurs
 Kouton Vignon Esmel et OUATTARA Madoussou.
