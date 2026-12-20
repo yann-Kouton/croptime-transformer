@@ -1,0 +1,43 @@
+# croptime-transformer
+
+Classification des types de cultures par séries temporelles Sentinel-2 : Transformer temporel et fusion spectrale–phénologique.
+
+Projet 1 de Deep Learning, Master 2 Data Science & IA, Université Félix Houphouët-Boigny (groupe 9).
+
+## Objectif
+Nous classons chaque pixel par type de culture à partir de sa série temporelle Sentinel-2, puis nous vérifions que le modèle généralise à des tuiles et à une année jamais vues.
+
+## Données
+TimeSen2Crop (environ 1,1 Go, 16 classes, 15 tuiles d'Autriche, sept. 2017 – août 2018) : https://zenodo.org/records/4715631
+Placer les fichiers dans `data/raw/TimeSen2Crop/` (non versionné).
+
+## Méthodes
+- Baselines : Random Forest, TempCNN, LSTM, Transformer standard.
+- Méthode proposée : Transformer temporel avec encodage des dates réelles et masque des dates nuageuses.
+- Fusion spectrale / indices (NDVI, NDRE, NDWI) : précoce, intermédiaire, tardive.
+
+## Protocole
+Découpage par tuile enregistré dans `data/splits/`, 3 graines, résultats en moyenne ± écart-type, test de McNemar ou Wilcoxon, ablations, test sur l'année suivante.
+
+## Structure
+```
+configs/      configuration des expériences
+data/         données brutes (non versionnées) et découpages
+notebooks/    Rapport_analyse_exploratoire, expériences
+src/          code (data, models, evaluation)
+results/      résultats des expériences
+reports/      rapport IMRaD
+```
+
+## Installation
+```
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Références
+Sainte Fare Garnot et al., U-TAE (ICCV 2021) et pixel-set encoder (CVPR 2020), dépôt PASTIS (MIT) dont nous réutilisons `pad_collate` et l'encodage des dates.
+
+## Auteurs
+Kouton Vignon Esmel et OUATTARA Madoussou.

@@ -1,0 +1,17 @@
+data:
+  root: data/raw/TimeSen2Crop
+  max_per_class: 2000
+  split_csv: data/splits/split_tuiles.csv
+  test_year_tile: null   # tuile de l'année suivante, à renseigner
+training:
+  seeds: [0, 1, 2]
+  epochs: 50          # même budget pour tous les modèles
+  batch_size: 256
+  lr: 0.001
+model:
+  d_model: 128
+  n_heads: 4
+  n_layers: 3
+  use_date_encoding: true
+  use_cloud_mask: true
+  fusion: early       # early | intermediate | late | none
