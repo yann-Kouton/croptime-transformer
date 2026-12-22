@@ -40,9 +40,11 @@ Pour que les baselines de Madoussou et le Transformer de Kouton soient comparabl
 | Élément | Forme | Contenu |
 |---|---|---|
 | `x` | (T, F) | réflectances (et indices selon la fusion), normalisées avec les statistiques du **train uniquement** |
-| `days` | (T,) | jours depuis une date de référence (1er septembre 2017) |
-| `cloud_mask` | (T,) | `True` quand la date est nuageuse, ombragée ou enneigée |
+| `days` | (T,) | jours depuis une date de référence (1er septembre 2017), lus dans le `dates.csv` de la tuile |
+| `cloud_mask` | (T,) | `True` quand l'état du pixel n'est pas « clair » (nuage = 1, ombre = 2, neige = 3) |
 | `y` | entier | classe de culture (0 à 15) |
+
+T varie d'une tuile à l'autre (dates d'acquisition irrégulières) : le chargeur remplit les séries courtes avec `pad_collate`. Voir `reports/notes_donnees_TimeSen2Crop.md`.
 
 Tous les modèles s'entraînent et s'évaluent sur ce format. Le premier à finir le chargeur le pousse en priorité, car l'autre en dépend.
 
