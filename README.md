@@ -2,7 +2,7 @@
 
 Classification des types de cultures par séries temporelles Sentinel-2 : Transformer temporel et fusion spectrale–phénologique.
 
-Projet 1 de Deep Learning, Master 2 Data Science & IA, Université Félix Houphouët-Boigny (groupe 9).
+Projet 3 de Deep Learning, Master 2 Data Science & IA, Université Félix Houphouët-Boigny (groupe 9).
 
 ## Objectif
 Nous classons chaque pixel par type de culture à partir de sa série temporelle Sentinel-2, puis nous vérifions que le modèle généralise à des tuiles et à une année jamais vues.
