@@ -22,16 +22,19 @@ Ce guide explique comment nous travaillons à deux sur le dépôt, sans nous mar
 2. Configurer son identité Git : `git config user.name "..."` et `git config user.email "..."`.
 3. Télécharger TimeSen2Crop (https://zenodo.org/records/4715631) dans `data/raw/TimeSen2Crop/`. Ce dossier n'est jamais versionné.
 
-## Branches et pull requests
+## Travail directement sur `main`
 
-- `main` reste toujours propre : tout ce qui y est doit s'exécuter.
-- Chacun travaille sur sa branche, nommée `type/sujet` :
-  - Madoussou : `data/exploration`, `data/decoupage-tuiles`, `baselines/random-forest`, `baselines/tempcnn`...
-  - Kouton : `model/transformer-temporel`, `model/fusion`, `ablations/sans-masque`...
-  - Ensemble : `redaction/etat-de-lart`, `redaction/rapport`.
-- Pour fusionner dans `main`, nous ouvrons une **pull request** que l'autre relit avant de valider. Pas de push direct sur `main`, sauf corrections de fautes dans la documentation.
-- Avant de commencer, `git pull` sur `main`. Pour mettre à jour sa branche : `git merge main`.
-- Messages de commit courts, à l'infinitif : « Ajouter le découpage par tuile », « Corriger la normalisation ».
+Nous travaillons tous les deux sur `main`, sans branches. Pour éviter les conflits :
+
+- **Avant de commencer** : `git pull --rebase`.
+- **Petits commits fréquents**, avec un message court à l'infinitif : « Ajouter le découpage par tuile », « Corriger la normalisation ».
+- **Avant de pousser** : `git pull --rebase`, puis `git push`.
+- **Chacun ses fichiers** : on ne modifie pas en même temps le même fichier, surtout les notebooks, qui se fusionnent très mal.
+  - Madoussou : `src/data/`, `src/models/baselines.py`, `notebooks/Experience_Baseline_*`.
+  - Kouton : `src/models/temporal_transformer.py`, `src/models/fusion.py`, `notebooks/Experience_Transformer_*`, `notebooks/Experience_Ablation_*`.
+  - Ensemble : `reports/`, `README.md`, `configs/` (prévenir l'autre avant de modifier).
+- **Ne pousser que du code qui s'exécute.**
+- En cas de conflit, ne pas forcer (`--force` interdit) : nous en parlons et nous le résolvons ensemble.
 
 ## Contrat commun entre les données et les modèles
 
@@ -46,7 +49,7 @@ Pour que les baselines de Madoussou et le Transformer de Kouton soient comparabl
 
 T varie d'une tuile à l'autre (dates d'acquisition irrégulières) : le chargeur remplit les séries courtes avec `pad_collate`. Voir `reports/notes_donnees_TimeSen2Crop.md`.
 
-Tous les modèles s'entraînent et s'évaluent sur ce format. Le premier à finir le chargeur le pousse en priorité, car l'autre en dépend.
+Tous les modèles s'entraînent et s'évaluent sur ce format. Le chargeur est dans `src/data/timesen2crop.py` : il est déjà sur `main`.
 
 ## Règles de rigueur (imposées par le cahier des charges)
 
