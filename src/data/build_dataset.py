@@ -65,12 +65,17 @@ def main():
                 tuile = prefixe[-1] if prefixe else src.nom
                 groupes[(tuile, parts[-2])].append((src, n))
 
-    classes = sorted({c for _, c in groupes})
+    noms = {c for _, c in groupes}
+    classes = sorted(noms, key=int) if all(c.isdigit() for c in noms) else sorted(noms)
     idx_classe = {c: i for i, c in enumerate(classes)}
     tmax = max(len(d) for d in dates_tuile.values())
     print(f"{len(dates_tuile)} tuile(s), {len(classes)} classes, T max = {tmax}")
+    # année agronomique de chaque tuile : 2017 (sept. 2017 - août 2018) ou 2018 (année suivante)
+    annee_tuile = {t: 2017 + int(d.min() // 365) for t, d in dates_tuile.items()}
+    for t, d in sorted(dates_tuile.items()):
+        print(f"  tuile {t}: {len(d)} dates, jours {d.min()} à {d.max()}, année agronomique {annee_tuile[t]}")
 
-    X, D, M, Y, T = [], [], [], [], []
+    X, D, M, Y, T, A = [], [], [], [], [], []
     for (tuile, cls), liste in sorted(groupes.items()):
         if tuile not in dates_tuile:
             print(f"  ! pas de dates.csv pour la tuile {tuile}, ignorée")
@@ -87,12 +92,12 @@ def main():
             xp = np.zeros((tmax, x.shape[1]), np.uint16); xp[:t] = x
             dp = np.zeros(tmax, np.int16); dp[:t] = jours
             mp = np.ones(tmax, bool); mp[:t] = flag != 0   # le remplissage est masqué
-            X.append(xp); D.append(dp); M.append(mp); Y.append(idx_classe[cls]); T.append(tuile)
+            X.append(xp); D.append(dp); M.append(mp); Y.append(idx_classe[cls]); T.append(tuile); A.append(annee_tuile[tuile])
         print(f"  {tuile}/{cls}: {len(choix)} retenus sur {len(liste)}")
 
     os.makedirs(os.path.dirname(a.sortie) or ".", exist_ok=True)
     np.savez_compressed(a.sortie, x=np.stack(X), days=np.stack(D), mask=np.stack(M),
-                        y=np.array(Y, np.int8), tuile=np.array(T), classes=np.array(classes))
+                        y=np.array(Y, np.int8), tuile=np.array(T), annee=np.array(A, np.int16), classes=np.array(classes))
     print(f"Écrit {a.sortie} : {len(Y)} échantillons")
 
 
