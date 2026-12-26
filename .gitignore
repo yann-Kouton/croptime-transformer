@@ -6,6 +6,8 @@ data/raw/
 data/processed/
 *.pt
 *.pth
+!models/best/*.pt
+!models/best/*.pth
 results/*.npy
 .DS_Store
 livrables.md
