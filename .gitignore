@@ -8,3 +8,4 @@ data/processed/
 *.pth
 results/*.npy
 .DS_Store
+livrables.md
