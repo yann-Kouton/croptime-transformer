@@ -66,6 +66,8 @@ python -m src.evaluation.resume                                  # tableau de to
 python -m src.evaluation.comparaison --a Experience_Transformer_Temporel --b Experience_Baseline_TempCNN
 ```
 
+Pour tout lancer sur un GPU gratuit : [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yann-Kouton/croptime-transformer/blob/main/notebooks/Execution_Colab.ipynb)
+
 Les résultats sont écrits dans `results/<expérience>/` (métriques par graine, prédictions, configuration utilisée, environnement). Les poids du meilleur modèle final se déposent dans `models/best/`.
 
 ## Contribuer
