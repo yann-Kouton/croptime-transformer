@@ -1,17 +1,26 @@
+# Configuration commune à toutes les expériences : même budget pour tous les modèles.
 data:
-  root: data/raw/TimeSen2Crop
-  max_per_class: 2000
+  npz: data/processed/timesen2crop_sub.npz
   split_csv: data/splits/split_tuiles.csv
-  test_year_tile: null   # tuile de l'année suivante, à renseigner
 training:
   seeds: [0, 1, 2]
-  epochs: 50          # même budget pour tous les modèles
+  epochs: 30            # identique pour tous les modèles profonds
   batch_size: 256
   lr: 0.001
+  weight_decay: 0.0001
+  class_weights: true   # pondération inverse à la fréquence (déséquilibre résiduel)
 model:
+  # Transformer temporel (méthode proposée) et Transformer standard
   d_model: 128
   n_heads: 4
   n_layers: 3
-  use_date_encoding: true
-  use_cloud_mask: true
-  fusion: early       # early | intermediate | late | none
+  # TempCNN
+  cnn_hidden: 64
+  cnn_kernel: 5
+  dropout: 0.2
+  # LSTM
+  lstm_hidden: 128
+  lstm_layers: 2
+rf:
+  n_estimators: 300
+  n_points_grille: 12   # nombre de dates sur lesquelles on interpole chaque bande

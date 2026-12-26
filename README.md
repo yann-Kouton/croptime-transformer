@@ -50,6 +50,24 @@ python -m src.data.build_dataset --sources data/raw/TimeSen2Crop --max-par-tuile
 
 Le découpage par tuile est dans `data/splits/split_tuiles.csv` (voir `reports/notes_decoupage.md`). Les figures et le rapport d'analyse exploratoire sont dans `reports/`.
 
+## Entraîner et évaluer
+
+Tous les modèles passent par le même script (même découpage, même budget d'époques, 3 graines) :
+
+```
+python -m src.train --model rf
+python -m src.train --model tempcnn
+python -m src.train --model lstm
+python -m src.train --model transformer_standard
+python -m src.train --model transformer_temporel
+python -m src.train --model transformer_temporel --sans-masque   # ablation
+python -m src.train --model transformer_temporel --sans-dates    # ablation
+python -m src.evaluation.resume                                  # tableau de toutes les expériences
+python -m src.evaluation.comparaison --a Experience_Transformer_Temporel --b Experience_Baseline_TempCNN
+```
+
+Les résultats sont écrits dans `results/<expérience>/` (métriques par graine, prédictions, configuration utilisée, environnement). Les poids du meilleur modèle final se déposent dans `models/best/`.
+
 ## Contribuer
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour la répartition du travail, les branches et les règles de rigueur.
 
