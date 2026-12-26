@@ -39,6 +39,17 @@ pip install -r requirements.txt
 ## Références
 Sainte Fare Garnot et al., U-TAE (ICCV 2021) et pixel-set encoder (CVPR 2020), dépôt PASTIS (MIT) dont nous réutilisons `pad_collate` et l'encodage des dates.
 
+## Reproduire les résultats
+
+```
+pip install -r requirements.txt
+# 1. Construire le sous-échantillon (lit les dossiers ou archives de TimeSen2Crop, sans tout copier)
+python -m src.data.build_dataset --sources data/raw/TimeSen2Crop --max-par-tuile-classe 400 --sortie data/processed/timesen2crop_sub.npz
+# 2. Ouvrir notebooks/Rapport_analyse_exploratoire.ipynb
+```
+
+Le découpage par tuile est dans `data/splits/split_tuiles.csv` (voir `reports/notes_decoupage.md`). Les figures et le rapport d'analyse exploratoire sont dans `reports/`.
+
 ## Contribuer
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour la répartition du travail, les branches et les règles de rigueur.
 
