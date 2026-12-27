@@ -23,3 +23,8 @@ Avantage : chargement simple en tableaux. Inconvénient : l'interpolation efface
 - Le nombre exact de bandes spectrales et leur ordre dans les CSV.
 - Le format exact des lignes (une ligne par date ? bandes en colonnes ?).
 - Le nombre de dates par tuile.
+
+## Confirmé par la description officielle du jeu (TimeSen2Crop_Description.pdf, avril 2021)
+- **Ordre des bandes** (colonnes des CSV) : B2 (bleu), B3 (vert), B4 (rouge), B5, B6, B7 et B8A (red edge), B11 et B12 (infrarouge à ondes courtes), puis l'état du pixel. L'hypothèse du notebook (rouge en 3e position, proche infrarouge B8A en 7e) est donc exacte : `ROUGE, PIR = 2, 6`.
+- **Classes** (numéro de dossier) : 0 légumineuses, 1 prairies, 2 maïs, 3 pomme de terre, 4 tournesol, 5 soja, 6 orge d'hiver, 7 carvi d'hiver, 8 seigle, 9 colza, 10 betterave, 11 céréales de printemps, 12 blé d'hiver, 13 triticale d'hiver, 14 plantations permanentes, 15 autres cultures. Les 256 effectifs classe × tuile du tableau de la description correspondent exactement à ceux relevés à la construction du sous-échantillon.
+- Les bandes B1 à B9 des en-têtes de CSV sont des numéros de colonne, pas des bandes Sentinel-2.
