@@ -48,7 +48,7 @@ python -m src.data.build_dataset --sources data/raw/TimeSen2Crop --max-par-tuile
 # 2. Ouvrir notebooks/Rapport_analyse_exploratoire.ipynb
 ```
 
-Le découpage par tuile est dans `data/splits/split_tuiles.csv` (voir `reports/notes_decoupage.md`). Les figures et le rapport d'analyse exploratoire sont dans `reports/`.
+Le découpage par tuile est dans `data/splits/split_tuiles.csv` (voir `reports/notes_decoupage.md`). Les figures, les notes et le rapport (format Word) sont dans `reports/`.
 
 ## Entraîner et évaluer
 
