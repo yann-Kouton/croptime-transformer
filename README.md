@@ -64,11 +64,25 @@ python -m src.train --model transformer_temporel --sans-masque   # ablation
 python -m src.train --model transformer_temporel --sans-dates    # ablation
 python -m src.evaluation.resume                                  # tableau de toutes les expériences
 python -m src.evaluation.comparaison --a Experience_Transformer_Temporel --b Experience_Baseline_TempCNN
+python -m src.evaluation.robustesse                              # perte de macro-F1 quand on retire des dates (nuages simulés)
+python -m src.evaluation.attention --exp Experience_Transformer_Temporel --seed 0   # attention par classe et par période
 ```
 
 Pour tout lancer sur un GPU gratuit : [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yann-Kouton/croptime-transformer/blob/main/notebooks/Execution_Colab.ipynb)
 
 Les résultats sont écrits dans `results/<expérience>/` (métriques par graine, prédictions, configuration utilisée, environnement). Les poids du meilleur modèle final se déposent dans `models/best/`.
+
+## Du rapport aux commandes
+
+| Élément du rapport | Commande ou fichier |
+|---|---|
+| Sections 1 à 9 (analyse exploratoire), figures 1 à 4 | `notebooks/Rapport_analyse_exploratoire.ipynb` |
+| Découpage par tuile | `data/splits/split_tuiles.csv`, justifié dans `reports/notes_decoupage.md` |
+| Tableau 10.2 (comparaison) et 10.6 (coût de calcul), figures 5 à 7 | `python -m src.train ...` puis `python -m src.evaluation.resume` (`results/Tableau_resultats.md`) |
+| Tableau 10.3 (McNemar) | `python -m src.evaluation.comparaison --a ... --b ...` |
+| Perte de performance sans dates | `python -m src.evaluation.robustesse` (`results/Tableau_robustesse.md`) |
+| Explicabilité | `python -m src.evaluation.attention` (`results/figures/`) |
+| Exécution sur GPU | `notebooks/Execution_Colab.ipynb` |
 
 ## Contribuer
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour la répartition du travail, les branches et les règles de rigueur.
