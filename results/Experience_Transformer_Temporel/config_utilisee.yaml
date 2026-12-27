@@ -1,0 +1,36 @@
+arguments:
+  config: configs/default.yaml
+  device: auto
+  epochs: null
+  max_echantillons: null
+  model: transformer_temporel
+  nom: null
+  sans_dates: false
+  sans_masque: false
+  seeds: null
+config:
+  data:
+    npz: data/processed/timesen2crop_sub.npz
+    split_csv: data/splits/split_tuiles.csv
+  model:
+    cnn_hidden: 64
+    cnn_kernel: 5
+    d_model: 128
+    dropout: 0.2
+    lstm_hidden: 128
+    lstm_layers: 2
+    n_heads: 4
+    n_layers: 3
+  rf:
+    n_estimators: 300
+    n_points_grille: 12
+  training:
+    batch_size: 256
+    class_weights: true
+    epochs: 30
+    lr: 0.001
+    seeds:
+    - 0
+    - 1
+    - 2
+    weight_decay: 0.0001

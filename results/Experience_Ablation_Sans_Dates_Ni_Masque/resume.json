@@ -1,0 +1,56 @@
+{
+ "val": {
+  "exactitude_globale": {
+   "moyenne": 0.8087342079689019,
+   "ecart_type": 0.00337331602831919
+  },
+  "exactitude_equilibree": {
+   "moyenne": 0.815914471569735,
+   "ecart_type": 0.004273574143199801
+  },
+  "macro_f1": {
+   "moyenne": 0.811050615540264,
+   "ecart_type": 0.004823474490667413
+  },
+  "kappa": {
+   "moyenne": 0.7928643427275134,
+   "ecart_type": 0.003658867970854869
+  }
+ },
+ "test": {
+  "exactitude_globale": {
+   "moyenne": 0.8059451895839732,
+   "ecart_type": 0.005401156306217584
+  },
+  "exactitude_equilibree": {
+   "moyenne": 0.818974497991368,
+   "ecart_type": 0.0071093337472632485
+  },
+  "macro_f1": {
+   "moyenne": 0.8152915052814151,
+   "ecart_type": 0.007399066120094028
+  },
+  "kappa": {
+   "moyenne": 0.7892300352773421,
+   "ecart_type": 0.005879866068847206
+  }
+ },
+ "test_annee_suivante": {
+  "exactitude_globale": {
+   "moyenne": 0.7961709757649372,
+   "ecart_type": 0.005811145853482045
+  },
+  "exactitude_equilibree": {
+   "moyenne": 0.7859996906591085,
+   "ecart_type": 0.0032038868499950066
+  },
+  "macro_f1": {
+   "moyenne": 0.7845530581292864,
+   "ecart_type": 0.005325666983384938
+  },
+  "kappa": {
+   "moyenne": 0.7816595595176589,
+   "ecart_type": 0.006200760553539911
+  }
+ }
+}
