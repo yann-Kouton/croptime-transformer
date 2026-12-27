@@ -39,6 +39,22 @@ pip install -r requirements.txt
 ## Références
 Sainte Fare Garnot et al., U-TAE (ICCV 2021) et pixel-set encoder (CVPR 2020), dépôt PASTIS (MIT) dont nous réutilisons `pad_collate` et l'encodage des dates.
 
+## Soumission et reproductibilité
+
+L'archive `Groupe9_Projet1_Deep_Learning.zip` (créée par `python creer_archive.py`) contient le code, les configurations, le découpage par tuile, tous les résultats, le rapport, les notebooks, le meilleur modèle et le fichier de données compact `data/processed/timesen2crop_sub.npz` (empreinte SHA-256 dans le fichier `.sha256`). Les 1,1 Go de données brutes n'en font pas partie.
+
+```
+python -m venv .venv && source .venv/bin/activate      # sous Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+python reproduire_tout.py --verifier                    # contrôle rapide de l'installation
+python reproduire_tout.py                               # reproduction complète des tableaux et des figures
+```
+
+- La reproduction complète dure environ 50 minutes sur un GPU Tesla T4 (temps mesurés sur Colab) et bien plus sur processeur seul.
+- Sur GPU, les résultats peuvent différer de quelques millièmes de ceux du rapport.
+- **Le fichier `.npz` fourni est celui utilisé pour tous les résultats du rapport.** Reconstruit depuis les données brutes (`python -m src.data.build_dataset ...`), le sous-échantillon est maintenant tiré dans un ordre fixe (graine 0), donc reproductible d'une machine à l'autre ; mais le fichier fourni a été construit avant cet ajustement : une reconstruction peut en différer légèrement, et ses résultats aussi.
+- Versions des bibliothèques de l'exécution du rapport : `requirements.txt` et `results/*/environnement.json`.
+
 ## Reproduire les résultats
 
 ```

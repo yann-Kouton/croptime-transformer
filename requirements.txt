@@ -1,8 +1,11 @@
-numpy
-pandas
-scikit-learn
-scipy
-torch
-matplotlib
-seaborn
-pyyaml
+# Versions utilisées pour les résultats du rapport (enregistrées dans results/*/environnement.json) :
+# Python 3.13, Google Colab, GPU Tesla T4.
+numpy==2.4.6
+scikit-learn==1.6.1
+torch==2.14.1
+# Versions non enregistrées pour les premières expériences : bornes minimales.
+pandas>=2.2
+scipy>=1.11
+matplotlib>=3.8
+seaborn>=0.13
+pyyaml>=6.0

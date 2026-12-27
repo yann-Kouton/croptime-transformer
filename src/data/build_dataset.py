@@ -80,6 +80,7 @@ def main():
         if tuile not in dates_tuile:
             print(f"  ! pas de dates.csv pour la tuile {tuile}, ignorée")
             continue
+        liste = sorted(liste, key=lambda c: c[1])   # ordre fixe : le tirage ne dépend pas du système de fichiers
         choix = rng.permutation(len(liste))[: a.max_par_tuile_classe]
         jours = dates_tuile[tuile]
         for k in choix:

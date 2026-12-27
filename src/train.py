@@ -43,9 +43,10 @@ def nom_experience(a):
 
 
 def environnement():
-    import sklearn
+    import pandas, scipy, sklearn
     info = {"python": platform.python_version(), "systeme": platform.platform(), "processeur": platform.processor(),
-            "cpu": os.cpu_count(), "numpy": np.__version__, "scikit-learn": sklearn.__version__}
+            "cpu": os.cpu_count(), "numpy": np.__version__, "scikit-learn": sklearn.__version__,
+            "pandas": pandas.__version__, "scipy": scipy.__version__, "pyyaml": yaml.__version__}
     try:
         import torch
         info["torch"] = torch.__version__
@@ -141,7 +142,7 @@ def lancer_profond(a, cfg, jeu, stats, graine, dossier):
             opt.zero_grad()
             l = perte(modele(*lot(T["train"], ids, torch, device)), y_tr[ids])
             l.backward(); opt.step()
-            total += float(l) * len(ids)
+            total += l.item() * len(ids)
         f1 = evaluer(T["val"]["y"], predire(modele, T["val"], torch, device), n_classes)["macro_f1"]
         historique.append({"epoque": ep, "perte_train": total / len(perm), "macro_f1_val": f1})
         print(f"  graine {graine} | époque {ep:3d} | perte {total/len(perm):.4f} | macro-F1 val {f1:.4f}", flush=True)
