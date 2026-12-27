@@ -12,6 +12,8 @@ def main(sortie="results/Tableau_resultats.md"):
     lignes = ["| Expérience | " + " | ".join(c[2] for c in COLONNES) + " | paramètres | entraînement (s) |",
               "|---|" + "---|" * (len(COLONNES) + 2)]
     for dossier in sorted(glob.glob("results/Experience_*")):
+        if dossier.endswith("_essai"):
+            continue
         f = os.path.join(dossier, "resume.json")
         if not os.path.exists(f):
             continue

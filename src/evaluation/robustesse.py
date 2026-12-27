@@ -34,43 +34,8 @@ def degrader(t, fraction, rng):
     return sortie
 
 
-def main():
-    import torch
-    from src.train import construire_modele, predire
-
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/default.yaml")
-    ap.add_argument("--experiences", nargs="*")
-    ap.add_argument("--repetitions", type=int, default=3)
-    ap.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
-    a = ap.parse_args()
-    cfg = yaml.safe_load(open(a.config))
-    device = torch.device("cuda" if (a.device == "auto" and torch.cuda.is_available()) or a.device == "cuda" else "cpu")
-    jeu = charger_jeu(cfg["data"]["npz"], cfg["data"]["split_csv"])
-    stats = stats_normalisation(jeu)
-    T = {e: tenseurs(jeu, e, stats) for e in ENSEMBLES}
-    n_classes, n_dates, n_bandes = len(jeu["classes"]), T["test"]["x"].shape[1], T["test"]["x"].shape[2]
-    exps = a.experiences or sorted(os.path.basename(d) for d in glob.glob("results/Experience_*")
-                                   if glob.glob(f"{d}/seed_*/model.pt"))
-    res = {}
-    for exp in exps:
-        arg = yaml.safe_load(open(f"results/{exp}/config_utilisee.yaml"))["arguments"]
-        ns = Namespace(model=arg["model"], sans_dates=arg.get("sans_dates", False), sans_masque=arg.get("sans_masque", False))
-        par_graine = {e: {f: [] for f in FRACTIONS} for e in ENSEMBLES}
-        for fm in sorted(glob.glob(f"results/{exp}/seed_*/model.pt")):
-            modele = construire_modele(ns, cfg, n_dates, n_classes, n_bandes).to(device)
-            modele.load_state_dict(torch.load(fm, map_location=device))
-            for e in ENSEMBLES:
-                for f in FRACTIONS:
-                    scores = []
-                    for r in range(1 if f == 0 else a.repetitions):
-                        t = T[e] if f == 0 else degrader(T[e], f, np.random.default_rng(1000 * r + int(f * 100)))
-                        scores.append(evaluer(T[e]["y"], predire(modele, t, torch, device), n_classes)["macro_f1"])
-                    par_graine[e][f].append(float(np.mean(scores)))
-        res[exp] = {e: {str(f): {"moyenne": float(np.mean(v)), "ecart_type": float(np.std(v))} for f, v in par_graine[e].items()}
-                    for e in ENSEMBLES}
-        print(f"{exp}: " + " | ".join(f"{int(f*100)} % -> {res[exp]['test'][str(f)]['moyenne']:.3f}" for f in FRACTIONS), flush=True)
-    json.dump(res, open("results/Robustesse_dates.json", "w"), indent=1)
+def ecrire_sorties(res):
+    """Tableau Markdown et figure à partir des résultats."""
 
     lignes = ["| Expérience | ensemble | " + " | ".join(f"{int(f*100)} % retirées" for f in FRACTIONS) + " | perte à 30 % | perte à 50 % |",
               "|---|---|" + "---|" * (len(FRACTIONS) + 2)]
@@ -96,6 +61,49 @@ def main():
     plt.tight_layout(); plt.savefig("results/figures/Figure_robustesse_dates.png", dpi=140); plt.close()
     print("\n".join(lignes))
 
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="configs/default.yaml")
+    ap.add_argument("--experiences", nargs="*")
+    ap.add_argument("--repetitions", type=int, default=3)
+    ap.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
+    ap.add_argument("--depuis-json", action="store_true", help="refaire seulement le tableau et la figure à partir du JSON")
+    a = ap.parse_args()
+    if a.depuis_json:
+        ecrire_sorties({k: v for k, v in json.load(open("results/Robustesse_dates.json")).items() if not k.endswith("_essai")})
+        return
+    import torch
+    from src.train import construire_modele, predire
+    cfg = yaml.safe_load(open(a.config))
+    device = torch.device("cuda" if (a.device == "auto" and torch.cuda.is_available()) or a.device == "cuda" else "cpu")
+    jeu = charger_jeu(cfg["data"]["npz"], cfg["data"]["split_csv"])
+    stats = stats_normalisation(jeu)
+    T = {e: tenseurs(jeu, e, stats) for e in ENSEMBLES}
+    n_classes, n_dates, n_bandes = len(jeu["classes"]), T["test"]["x"].shape[1], T["test"]["x"].shape[2]
+    exps = a.experiences or sorted(os.path.basename(d) for d in glob.glob("results/Experience_*")
+                                   if glob.glob(f"{d}/seed_*/model.pt") and not d.endswith("_essai"))
+    res = {}
+    for exp in exps:
+        arg = yaml.safe_load(open(f"results/{exp}/config_utilisee.yaml"))["arguments"]
+        ns = Namespace(model=arg["model"], sans_dates=arg.get("sans_dates", False), sans_masque=arg.get("sans_masque", False))
+        par_graine = {e: {f: [] for f in FRACTIONS} for e in ENSEMBLES}
+        for fm in sorted(glob.glob(f"results/{exp}/seed_*/model.pt")):
+            modele = construire_modele(ns, cfg, n_dates, n_classes, n_bandes).to(device)
+            modele.load_state_dict(torch.load(fm, map_location=device))
+            for e in ENSEMBLES:
+                for f in FRACTIONS:
+                    scores = []
+                    for r in range(1 if f == 0 else a.repetitions):
+                        t = T[e] if f == 0 else degrader(T[e], f, np.random.default_rng(1000 * r + int(f * 100)))
+                        scores.append(evaluer(T[e]["y"], predire(modele, t, torch, device), n_classes)["macro_f1"])
+                    par_graine[e][f].append(float(np.mean(scores)))
+        res[exp] = {e: {str(f): {"moyenne": float(np.mean(v)), "ecart_type": float(np.std(v))} for f, v in par_graine[e].items()}
+                    for e in ENSEMBLES}
+        print(f"{exp}: " + " | ".join(f"{int(f*100)} % -> {res[exp]['test'][str(f)]['moyenne']:.3f}" for f in FRACTIONS), flush=True)
+    json.dump(res, open("results/Robustesse_dates.json", "w"), indent=1)
+    ecrire_sorties(res)
 
 if __name__ == "__main__":
     main()
