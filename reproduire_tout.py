@@ -16,9 +16,9 @@ import time
 EXPERIENCES = ["--model rf", "--model tempcnn", "--model lstm", "--model transformer_standard",
                "--model transformer_temporel", "--model transformer_temporel --sans-masque",
                "--model transformer_temporel --sans-dates", "--model transformer_temporel --sans-dates --sans-masque",
-               "--model fusion_precoce", "--model fusion_intermediaire", "--model fusion_tardive"]
+               "--model transformer_temporel --sans-ponderation", "--model fusion_precoce", "--model fusion_intermediaire", "--model fusion_tardive"]
 BASELINES = ["Experience_Baseline_RandomForest", "Experience_Baseline_TempCNN", "Experience_Baseline_LSTM",
-             "Experience_Baseline_Transformer_Standard", "Experience_Ablation_Sans_Masque", "Experience_Ablation_Sans_Dates"]
+             "Experience_Baseline_Transformer_Standard", "Experience_Ablation_Sans_Masque", "Experience_Ablation_Sans_Dates", "Experience_Ablation_Sans_Ponderation_Classes"]
 
 
 def lancer(module, *args):

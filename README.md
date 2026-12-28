@@ -87,6 +87,7 @@ python -m src.train --model transformer_standard
 python -m src.train --model transformer_temporel
 python -m src.train --model transformer_temporel --sans-masque   # ablation
 python -m src.train --model transformer_temporel --sans-dates    # ablation
+python -m src.train --model transformer_temporel --sans-ponderation   # ablation de la pondération des classes
 python -m src.train --model fusion_precoce                       # fusion spectre + indices (NDVI, NDRE, NDWI)
 python -m src.train --model fusion_intermediaire
 python -m src.train --model fusion_tardive

@@ -36,7 +36,9 @@ EVALUES = ["val", "test", "test_annee_suivante"]
 def nom_experience(a):
     if a.nom:
         return a.nom
-    if a.model == "transformer_temporel" and (a.sans_dates or a.sans_masque):
+    if a.model == "transformer_temporel" and a.sans_ponderation and not (a.sans_dates or a.sans_masque):
+        nom = "Experience_Ablation_Sans_Ponderation_Classes"
+    elif a.model == "transformer_temporel" and (a.sans_dates or a.sans_masque):
         suffixe = "_".join(p for p, f in (("Dates", a.sans_dates), ("Masque", a.sans_masque)) if f)
         nom = "Experience_Ablation_Sans_" + suffixe.replace("_", "_Ni_")
     else:
@@ -146,7 +148,7 @@ def lancer_profond(a, cfg, jeu, stats, graine, dossier):
     modele = construire_modele(a, cfg, n_dates, n_classes, n_bandes, n_ind).to(device)
     tr = cfg["training"]
     poids = None
-    if tr["class_weights"]:
+    if tr["class_weights"] and not a.sans_ponderation:
         n = np.bincount(T["train"]["y"], minlength=n_classes).astype(np.float32)
         poids = torch.tensor(len(T["train"]["y"]) / (n_classes * np.maximum(n, 1)), device=device)
     perte = nn.CrossEntropyLoss(weight=poids)
@@ -222,6 +224,7 @@ def main():
     p.add_argument("--epochs", type=int)
     p.add_argument("--sans-dates", action="store_true")
     p.add_argument("--sans-masque", action="store_true")
+    p.add_argument("--sans-ponderation", action="store_true", help="ablation : perte non pondérée par classe")
     p.add_argument("--max-echantillons", type=int, help="essai rapide : sous-échantillonne chaque ensemble")
     p.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     a = p.parse_args()
