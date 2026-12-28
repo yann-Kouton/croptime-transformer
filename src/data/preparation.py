@@ -4,6 +4,9 @@ import numpy as np
 from src.data.split import indices_par_ensemble
 
 ENSEMBLES = ["train", "val", "test", "test_annee_suivante"]
+NOMS_CLASSES = ["légumineuses", "prairies", "maïs", "pomme de terre", "tournesol", "soja", "orge d'hiver", "carvi d'hiver",
+                "seigle", "colza", "betterave", "céréales de printemps", "blé d'hiver", "triticale d'hiver",
+                "plantations permanentes", "autres cultures"]   # description officielle de TimeSen2Crop
 
 
 def charger_jeu(chemin_npz, csv_split):

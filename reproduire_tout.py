@@ -58,6 +58,7 @@ def main():
     lancer("src.evaluation.robustesse")
     for ens in ("test", "test_annee_suivante"):
         lancer("src.evaluation.attention", "--exp", "Experience_Transformer_Temporel", "--seed", "0", "--ensemble", ens)
+    lancer("src.evaluation.occlusion", "--exp", "Experience_Transformer_Temporel", "--seed", "0")
     print(f"\nTerminé en {(time.time() - t0) / 60:.0f} minutes. Tableaux : results/Tableau_resultats.md, results/Tableau_robustesse.md.")
 
 
