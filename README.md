@@ -111,6 +111,7 @@ Les résultats sont écrits dans `results/<expérience>/` (métriques par graine
 | Tableau 10.2 (comparaison) et 10.6 (coût de calcul), figures 5 à 7 | `python -m src.train ...` puis `python -m src.evaluation.resume` (`results/Tableau_resultats.md`) |
 | Tableau 10.3 (McNemar) | `python -m src.evaluation.comparaison --a ... --b ...` |
 | Perte de performance sans dates | `python -m src.evaluation.robustesse` (`results/Tableau_robustesse.md`) |
+| Figures de la fusion et de l'occlusion | `python -m src.evaluation.figures` (`results/figures/`) |
 | Explicabilité | `python -m src.evaluation.attention` (`results/figures/`), vérifiée par `python -m src.evaluation.occlusion` (`results/Tableau_occlusion.md`) |
 | Fusion spectre–indices | `python -m src.train --model fusion_precoce` (ou `fusion_intermediaire`, `fusion_tardive`) |
 | Démonstration de soutenance | `python demo.py` (séries jamais vues, tuiles de test, depuis les données brutes) |

@@ -62,3 +62,8 @@ Le Transformer temporel coûte autant que le Transformer standard : l'encodage d
 - Les classes 1, 14 et 15 se confondent : une analyse d'erreurs plus fine (profils moyens des séries mal classées) est à faire.
 - Les 30 époques ne sont pas ajustées par modèle : les écarts de quelques points entre baselines profondes sont à nuancer.
 - La fusion spectre–indices et l'explicabilité par les poids d'attention ne sont pas encore faites.
+
+## Fusion et occlusion (ajout)
+- **Fusion spectre–indices** (NDVI, NDRE, NDWI de Gao) : aucune des trois variantes ne dépasse le Transformer temporel sur réflectances seules en test (précoce 0,834, intermédiaire 0,834, tardive 0,836 contre 0,841). Sur l'année suivante, la tardive fait 0,819 ± 0,013 contre 0,812 ± 0,002 : écart non établi. Les indices dégradent la classe 14 (−7 à −15 points) et n'aident pas les classes 1 et 15. Coût : précoce ≈ identique, intermédiaire +28 % de paramètres, tardive ×2 en FLOPs et en temps.
+- **Occlusion** (graine 0) : retirer 30 % des dates les plus regardées fait passer le macro-F1 de 0,844 à 0,592 en test, contre 0,793 en retirant des dates au hasard ; sur 2019, de 0,813 à 0,653 contre 0,766. L'attention désigne bien des dates dont le modèle dépend.
+- Correction : le Transformer temporel n'est « le meilleur » que parmi les baselines et ablations ; la fusion tardive le dépasse de 0,7 point sur 2019, dans la dispersion entre graines.

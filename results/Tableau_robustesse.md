@@ -12,5 +12,11 @@
 | Experience_Baseline_TempCNN | test_annee_suivante | 0.776 | 0.757 | 0.728 | 0.685 | 0.558 | 9.1 pts | 21.8 pts |
 | Experience_Baseline_Transformer_Standard | test | 0.820 | 0.810 | 0.793 | 0.767 | 0.676 | 5.3 pts | 14.5 pts |
 | Experience_Baseline_Transformer_Standard | test_annee_suivante | 0.796 | 0.785 | 0.767 | 0.744 | 0.660 | 5.3 pts | 13.6 pts |
+| Experience_Fusion_Intermediaire | test | 0.834 | 0.818 | 0.802 | 0.780 | 0.704 | 5.4 pts | 13.1 pts |
+| Experience_Fusion_Intermediaire | test_annee_suivante | 0.802 | 0.790 | 0.769 | 0.747 | 0.672 | 5.6 pts | 13.1 pts |
+| Experience_Fusion_Precoce | test | 0.834 | 0.820 | 0.800 | 0.776 | 0.694 | 5.8 pts | 14.0 pts |
+| Experience_Fusion_Precoce | test_annee_suivante | 0.794 | 0.782 | 0.761 | 0.740 | 0.668 | 5.4 pts | 12.6 pts |
+| Experience_Fusion_Tardive | test | 0.836 | 0.822 | 0.804 | 0.778 | 0.695 | 5.8 pts | 14.1 pts |
+| Experience_Fusion_Tardive | test_annee_suivante | 0.819 | 0.804 | 0.785 | 0.762 | 0.685 | 5.7 pts | 13.4 pts |
 | Experience_Transformer_Temporel | test | 0.841 | 0.827 | 0.810 | 0.786 | 0.708 | 5.5 pts | 13.3 pts |
 | Experience_Transformer_Temporel | test_annee_suivante | 0.812 | 0.800 | 0.781 | 0.758 | 0.688 | 5.4 pts | 12.4 pts |
