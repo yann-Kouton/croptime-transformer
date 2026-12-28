@@ -4,6 +4,15 @@ Classification des types de cultures par séries temporelles Sentinel-2 : Transf
 
 Projet 3 de Deep Learning, Master 2 Data Science & IA, Université Félix Houphouët-Boigny (groupe 9).
 
+[![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yann-Kouton/croptime-transformer/blob/main/notebooks/Execution_Colab.ipynb)
+
+## Notebooks
+
+| Notebook | Rôle |
+|---|---|
+| [`notebooks/Execution_Colab.ipynb`](https://colab.research.google.com/github/yann-Kouton/croptime-transformer/blob/main/notebooks/Execution_Colab.ipynb) | Lance toutes les expériences sur un GPU gratuit (lien « Ouvrir dans Colab » ci-dessus) |
+| [`notebooks/Rapport_analyse_exploratoire.ipynb`](notebooks/Rapport_analyse_exploratoire.ipynb) | Analyse exploratoire des données (sorties incluses) |
+
 ## Objectif
 Nous classons chaque pixel par type de culture à partir de sa série temporelle Sentinel-2, puis nous vérifions que le modèle généralise à des tuiles et à une année jamais vues.
 
