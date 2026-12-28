@@ -50,7 +50,7 @@ python reproduire_tout.py --verifier                    # contrôle rapide de l'
 python reproduire_tout.py                               # reproduction complète des tableaux et des figures
 ```
 
-- La reproduction complète dure environ 50 minutes sur un GPU Tesla T4 (temps mesurés sur Colab) et bien plus sur processeur seul.
+- La reproduction complète dure environ 1 heure 15 sur un GPU Tesla T4 (temps mesurés sur Colab) et bien plus sur processeur seul.
 - Sur GPU, les résultats peuvent différer de quelques millièmes de ceux du rapport.
 - **Le fichier `.npz` fourni est celui utilisé pour tous les résultats du rapport.** Reconstruit depuis les données brutes (`python -m src.data.build_dataset ...`), le sous-échantillon est maintenant tiré dans un ordre fixe (graine 0), donc reproductible d'une machine à l'autre ; mais le fichier fourni a été construit avant cet ajustement : une reconstruction peut en différer légèrement, et ses résultats aussi.
 - Versions des bibliothèques de l'exécution du rapport : `requirements.txt` et `results/*/environnement.json`.
@@ -78,6 +78,9 @@ python -m src.train --model transformer_standard
 python -m src.train --model transformer_temporel
 python -m src.train --model transformer_temporel --sans-masque   # ablation
 python -m src.train --model transformer_temporel --sans-dates    # ablation
+python -m src.train --model fusion_precoce                       # fusion spectre + indices (NDVI, NDRE, NDWI)
+python -m src.train --model fusion_intermediaire
+python -m src.train --model fusion_tardive
 python -m src.evaluation.resume                                  # tableau de toutes les expériences
 python -m src.evaluation.comparaison --a Experience_Transformer_Temporel --b Experience_Baseline_TempCNN
 python -m src.evaluation.robustesse                              # perte de macro-F1 quand on retire des dates (nuages simulés)

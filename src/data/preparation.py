@@ -33,12 +33,37 @@ def stats_normalisation(jeu):
     return v.mean(0), v.std(0) + 1e-6
 
 
-def tenseurs(jeu, ensemble, stats, max_echantillons=None):
-    """Tableaux numpy d'un ensemble. Les dates non claires et le remplissage sont mis à zéro."""
+def indices_spectraux(x):
+    """Trois indices par date à partir des réflectances brutes (colonnes B2, B3, B4, B5, B6, B7, B8A, B11, B12).
+
+    NDVI = (B8A - B4) / (B8A + B4) ; NDRE = (B8A - B5) / (B8A + B5) ;
+    NDWI (Gao, teneur en eau de la végétation) = (B8A - B11) / (B8A + B11). Valeurs dans [-1, 1].
+    """
+    x = x.astype(np.float32)
+
+    def nd(a, b):
+        return (a - b) / (a + b + 1e-6)
+    return np.stack([nd(x[..., 6], x[..., 2]), nd(x[..., 6], x[..., 3]), nd(x[..., 6], x[..., 7])], -1)
+
+
+def stats_indices(jeu):
+    """Moyenne et écart-type de chaque indice, sur les dates claires du train uniquement."""
+    i = jeu["indices"]["train"]
+    v = indices_spectraux(jeu["x"][i])[jeu["clair"][i]]
+    return v.mean(0), v.std(0) + 1e-6
+
+
+def tenseurs(jeu, ensemble, stats, max_echantillons=None, stats_ind=None):
+    """Tableaux numpy d'un ensemble. Les dates non claires et le remplissage sont mis à zéro.
+    Avec `stats_ind`, la clé « ind » contient les trois indices normalisés (flux pour la fusion)."""
     idx = jeu["indices"][ensemble]
     if max_echantillons and len(idx) > max_echantillons:
         idx = np.sort(np.random.default_rng(0).choice(idx, max_echantillons, replace=False))
     clair = jeu["clair"][idx]
     x = (jeu["x"][idx].astype(np.float32) - stats[0]) / stats[1] * clair[..., None]
-    return {"x": x.astype(np.float32), "doy": jeu["doy"][idx], "cloud": ~clair,
-            "pad": ~jeu["reel"][idx], "y": jeu["y"][idx], "idx": idx}
+    sortie = {"x": x.astype(np.float32), "doy": jeu["doy"][idx], "cloud": ~clair,
+              "pad": ~jeu["reel"][idx], "y": jeu["y"][idx], "idx": idx}
+    if stats_ind is not None:
+        ind = (indices_spectraux(jeu["x"][idx]) - stats_ind[0]) / stats_ind[1] * clair[..., None]
+        sortie["ind"] = ind.astype(np.float32)
+    return sortie

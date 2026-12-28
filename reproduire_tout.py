@@ -1,7 +1,7 @@
 """Refait toutes les expériences du rapport, dans l'ordre, puis les tableaux.
 
   python reproduire_tout.py --verifier   # contrôle rapide de l'installation (quelques minutes au plus)
-  python reproduire_tout.py              # reproduction complète (environ 50 minutes sur un GPU T4)
+  python reproduire_tout.py              # reproduction complète (environ 1 heure 15 sur un GPU T4)
 
 Prérequis : data/processed/timesen2crop_sub.npz (fourni dans l'archive) ; sinon le construire depuis les
 données brutes avec `python -m src.data.build_dataset --sources data/raw/TimeSen2Crop`.
@@ -15,7 +15,8 @@ import time
 
 EXPERIENCES = ["--model rf", "--model tempcnn", "--model lstm", "--model transformer_standard",
                "--model transformer_temporel", "--model transformer_temporel --sans-masque",
-               "--model transformer_temporel --sans-dates", "--model transformer_temporel --sans-dates --sans-masque"]
+               "--model transformer_temporel --sans-dates", "--model transformer_temporel --sans-dates --sans-masque",
+               "--model fusion_precoce", "--model fusion_intermediaire", "--model fusion_tardive"]
 BASELINES = ["Experience_Baseline_RandomForest", "Experience_Baseline_TempCNN", "Experience_Baseline_LSTM",
              "Experience_Baseline_Transformer_Standard", "Experience_Ablation_Sans_Masque", "Experience_Ablation_Sans_Dates"]
 
@@ -51,6 +52,9 @@ def main():
     for b in BASELINES:
         for ens in ("test", "test_annee_suivante"):
             lancer("src.evaluation.comparaison", "--a", "Experience_Transformer_Temporel", "--b", b, "--ensemble", ens)
+    for f in ("Experience_Fusion_Precoce", "Experience_Fusion_Intermediaire", "Experience_Fusion_Tardive"):
+        lancer("src.evaluation.comparaison", "--a", f, "--b", "Experience_Transformer_Temporel", "--ensemble", "test")
+        lancer("src.evaluation.comparaison", "--a", f, "--b", "Experience_Transformer_Temporel", "--ensemble", "test_annee_suivante")
     lancer("src.evaluation.robustesse")
     for ens in ("test", "test_annee_suivante"):
         lancer("src.evaluation.attention", "--exp", "Experience_Transformer_Temporel", "--seed", "0", "--ensemble", ens)

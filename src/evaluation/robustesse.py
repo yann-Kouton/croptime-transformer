@@ -31,6 +31,8 @@ def degrader(t, fraction, rng):
     sortie = dict(t)
     sortie["x"] = (t["x"] * clair[..., None]).astype(np.float32)
     sortie["cloud"] = ~clair
+    if "ind" in t:
+        sortie["ind"] = (t["ind"] * clair[..., None]).astype(np.float32)
     return sortie
 
 
@@ -75,22 +77,24 @@ def main():
         ecrire_sorties({k: v for k, v in json.load(open("results/Robustesse_dates.json")).items() if not k.endswith("_essai")})
         return
     import torch
-    from src.train import construire_modele, predire
+    from src.train import construire_modele, predire, tenseurs_modele
     cfg = yaml.safe_load(open(a.config))
     device = torch.device("cuda" if (a.device == "auto" and torch.cuda.is_available()) or a.device == "cuda" else "cpu")
     jeu = charger_jeu(cfg["data"]["npz"], cfg["data"]["split_csv"])
     stats = stats_normalisation(jeu)
-    T = {e: tenseurs(jeu, e, stats) for e in ENSEMBLES}
-    n_classes, n_dates, n_bandes = len(jeu["classes"]), T["test"]["x"].shape[1], T["test"]["x"].shape[2]
+    n_classes = len(jeu["classes"])
     exps = a.experiences or sorted(os.path.basename(d) for d in glob.glob("results/Experience_*")
                                    if glob.glob(f"{d}/seed_*/model.pt") and not d.endswith("_essai"))
     res = {}
     for exp in exps:
         arg = yaml.safe_load(open(f"results/{exp}/config_utilisee.yaml"))["arguments"]
         ns = Namespace(model=arg["model"], sans_dates=arg.get("sans_dates", False), sans_masque=arg.get("sans_masque", False))
+        T = tenseurs_modele(arg["model"], jeu, stats)
+        n_dates, n_bandes = T["test"]["x"].shape[1], T["test"]["x"].shape[2]
+        n_ind = T["test"]["ind"].shape[2] if "ind" in T["test"] else 0
         par_graine = {e: {f: [] for f in FRACTIONS} for e in ENSEMBLES}
         for fm in sorted(glob.glob(f"results/{exp}/seed_*/model.pt")):
-            modele = construire_modele(ns, cfg, n_dates, n_classes, n_bandes).to(device)
+            modele = construire_modele(ns, cfg, n_dates, n_classes, n_bandes, n_ind).to(device)
             modele.load_state_dict(torch.load(fm, map_location=device))
             for e in ENSEMBLES:
                 for f in FRACTIONS:

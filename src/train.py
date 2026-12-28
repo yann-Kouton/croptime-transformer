@@ -20,13 +20,15 @@ import time
 import numpy as np
 import yaml
 
-from src.data.preparation import ENSEMBLES, charger_jeu, stats_normalisation, tenseurs
+from src.data.preparation import ENSEMBLES, charger_jeu, stats_indices, stats_normalisation, tenseurs
 from src.evaluation.metrics import evaluer
 
 NOMS_PAR_DEFAUT = {"rf": "Experience_Baseline_RandomForest", "tempcnn": "Experience_Baseline_TempCNN",
                    "lstm": "Experience_Baseline_LSTM",
                    "transformer_standard": "Experience_Baseline_Transformer_Standard",
-                   "transformer_temporel": "Experience_Transformer_Temporel"}
+                   "transformer_temporel": "Experience_Transformer_Temporel",
+                   "fusion_precoce": "Experience_Fusion_Precoce", "fusion_intermediaire": "Experience_Fusion_Intermediaire",
+                   "fusion_tardive": "Experience_Fusion_Tardive"}
 MODELES = list(NOMS_PAR_DEFAUT)
 EVALUES = ["val", "test", "test_annee_suivante"]
 
@@ -56,8 +58,9 @@ def environnement():
     return info
 
 
-def construire_modele(a, cfg, n_dates, n_classes, n_bandes):
+def construire_modele(a, cfg, n_dates, n_classes, n_bandes, n_ind=0):
     from src.models.baselines import LSTMClassifieur, TempCNN, TransformerStandard
+    from src.models.fusion import FusionIntermediaire, FusionTardive
     from src.models.temporal_transformer import TemporalTransformer
     m = cfg["model"]
     if a.model == "tempcnn":
@@ -66,13 +69,31 @@ def construire_modele(a, cfg, n_dates, n_classes, n_bandes):
         return LSTMClassifieur(n_bandes, n_classes, m["lstm_hidden"], m["lstm_layers"], m["dropout"])
     if a.model == "transformer_standard":
         return TransformerStandard(n_bandes, n_classes, m["d_model"], m["n_heads"], m["n_layers"])
+    if a.model == "fusion_intermediaire":
+        return FusionIntermediaire(n_bandes, n_ind, n_classes, m["d_model"], m["n_heads"])
+    if a.model == "fusion_tardive":
+        return FusionTardive(n_bandes, n_ind, n_classes, m["d_model"], m["n_heads"], m["n_layers"])
     return TemporalTransformer(n_bandes, n_classes, m["d_model"], m["n_heads"], m["n_layers"],
                                use_date_encoding=not a.sans_dates, use_cloud_mask=not a.sans_masque)
 
 
+def tenseurs_modele(nom_modele, jeu, stats, max_echantillons=None):
+    """Tenseurs de chaque ensemble, avec le flux d'indices pour les modèles de fusion.
+    Fusion précoce : les 3 indices sont concaténés aux 9 bandes (12 variables par date)."""
+    fusion = nom_modele.startswith("fusion_")
+    st_ind = stats_indices(jeu) if fusion else None
+    T = {e: tenseurs(jeu, e, stats, max_echantillons, st_ind) for e in ENSEMBLES}
+    if nom_modele == "fusion_precoce":
+        for t in T.values():
+            t["x"] = np.concatenate([t["x"], t.pop("ind")], -1)
+    return T
+
+
 def lot(t, ids, torch, device):
-    return (torch.from_numpy(t["x"][ids]).to(device), torch.from_numpy(t["doy"][ids]).to(device),
-            torch.from_numpy(t["cloud"][ids]).to(device), torch.from_numpy(t["pad"][ids]).to(device))
+    sortie = [torch.from_numpy(t[k][ids]).to(device) for k in ("x", "doy", "cloud", "pad")]
+    if "ind" in t:
+        sortie.append(torch.from_numpy(t["ind"][ids]).to(device))
+    return tuple(sortie)
 
 
 def predire(modele, t, torch, device, taille=1024):
@@ -119,9 +140,10 @@ def lancer_profond(a, cfg, jeu, stats, graine, dossier):
     torch.manual_seed(graine); np.random.seed(graine)
     torch.backends.cudnn.deterministic = True
     n_classes = len(jeu["classes"])
-    T = {e: tenseurs(jeu, e, stats, a.max_echantillons) for e in ENSEMBLES}
+    T = tenseurs_modele(a.model, jeu, stats, a.max_echantillons)
     n_dates, n_bandes = T["train"]["x"].shape[1], T["train"]["x"].shape[2]
-    modele = construire_modele(a, cfg, n_dates, n_classes, n_bandes).to(device)
+    n_ind = T["train"]["ind"].shape[2] if "ind" in T["train"] else 0
+    modele = construire_modele(a, cfg, n_dates, n_classes, n_bandes, n_ind).to(device)
     tr = cfg["training"]
     poids = None
     if tr["class_weights"]:
@@ -140,7 +162,11 @@ def lancer_profond(a, cfg, jeu, stats, graine, dossier):
             if len(ids) < 2:
                 continue
             opt.zero_grad()
-            l = perte(modele(*lot(T["train"], ids, torch, device)), y_tr[ids])
+            sortie = modele(*lot(T["train"], ids, torch, device))
+            if sortie.dim() == 3:   # fusion tardive : une perte par flux, moyennée
+                l = sum(perte(sortie[:, k], y_tr[ids]) for k in range(sortie.shape[1])) / sortie.shape[1]
+            else:
+                l = perte(sortie, y_tr[ids])
             l.backward(); opt.step()
             total += l.item() * len(ids)
         f1 = evaluer(T["val"]["y"], predire(modele, T["val"], torch, device), n_classes)["macro_f1"]
