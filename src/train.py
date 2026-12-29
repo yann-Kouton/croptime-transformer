@@ -20,7 +20,7 @@ import time
 import numpy as np
 import yaml
 
-from src.data.preparation import ENSEMBLES, charger_jeu, stats_indices, stats_normalisation, tenseurs
+from src.data.preparation import ENSEMBLES, charger_jeu, stats_indices, stats_normalisation, tenseurs, tenseurs_presto
 from src.evaluation.metrics import evaluer
 
 NOMS_PAR_DEFAUT = {"rf": "Experience_Baseline_RandomForest", "tempcnn": "Experience_Baseline_TempCNN",
@@ -28,7 +28,7 @@ NOMS_PAR_DEFAUT = {"rf": "Experience_Baseline_RandomForest", "tempcnn": "Experie
                    "transformer_standard": "Experience_Baseline_Transformer_Standard",
                    "transformer_temporel": "Experience_Transformer_Temporel",
                    "fusion_precoce": "Experience_Fusion_Precoce", "fusion_intermediaire": "Experience_Fusion_Intermediaire",
-                   "fusion_tardive": "Experience_Fusion_Tardive"}
+                   "fusion_tardive": "Experience_Fusion_Tardive", "presto": "Experience_Presto"}
 MODELES = list(NOMS_PAR_DEFAUT)
 EVALUES = ["val", "test", "test_annee_suivante"]
 
@@ -36,7 +36,9 @@ EVALUES = ["val", "test", "test_annee_suivante"]
 def nom_experience(a):
     if a.nom:
         return a.nom
-    if a.model == "transformer_temporel" and a.sans_ponderation and not (a.sans_dates or a.sans_masque):
+    if a.model == "presto" and a.sans_preentrainement:
+        nom = "Experience_Presto_Sans_Preentrainement"
+    elif a.model == "transformer_temporel" and a.sans_ponderation and not (a.sans_dates or a.sans_masque):
         nom = "Experience_Ablation_Sans_Ponderation_Classes"
     elif a.model == "transformer_temporel" and (a.sans_dates or a.sans_masque):
         suffixe = "_".join(p for p, f in (("Dates", a.sans_dates), ("Masque", a.sans_masque)) if f)
@@ -63,8 +65,11 @@ def environnement():
 def construire_modele(a, cfg, n_dates, n_classes, n_bandes, n_ind=0):
     from src.models.baselines import LSTMClassifieur, TempCNN, TransformerStandard
     from src.models.fusion import FusionIntermediaire, FusionTardive
+    from src.models.presto_classifieur import PrestoClassifieur
     from src.models.temporal_transformer import TemporalTransformer
     m = cfg["model"]
+    if a.model == "presto":
+        return PrestoClassifieur(n_classes, pre_entraine=not getattr(a, "sans_preentrainement", False))
     if a.model == "tempcnn":
         return TempCNN(n_bandes, n_classes, n_dates, m["cnn_hidden"], m["cnn_kernel"], m["dropout"])
     if a.model == "lstm":
@@ -79,9 +84,17 @@ def construire_modele(a, cfg, n_dates, n_classes, n_bandes, n_ind=0):
                                use_date_encoding=not a.sans_dates, use_cloud_mask=not a.sans_masque)
 
 
+_CACHE_PRESTO = {}
+
+
 def tenseurs_modele(nom_modele, jeu, stats, max_echantillons=None):
     """Tenseurs de chaque ensemble, avec le flux d'indices pour les modèles de fusion.
     Fusion précoce : les 3 indices sont concaténés aux 9 bandes (12 variables par date)."""
+    if nom_modele == "presto":
+        cle = (nom_modele, max_echantillons)
+        if cle not in _CACHE_PRESTO:   # composites mensuels : calculés une seule fois par exécution
+            _CACHE_PRESTO[cle] = {e: tenseurs_presto(jeu, e, max_echantillons) for e in ENSEMBLES}
+        return _CACHE_PRESTO[cle]
     fusion = nom_modele.startswith("fusion_")
     st_ind = stats_indices(jeu) if fusion else None
     T = {e: tenseurs(jeu, e, stats, max_echantillons, st_ind) for e in ENSEMBLES}
@@ -152,7 +165,8 @@ def lancer_profond(a, cfg, jeu, stats, graine, dossier):
         n = np.bincount(T["train"]["y"], minlength=n_classes).astype(np.float32)
         poids = torch.tensor(len(T["train"]["y"]) / (n_classes * np.maximum(n, 1)), device=device)
     perte = nn.CrossEntropyLoss(weight=poids)
-    opt = torch.optim.AdamW(modele.parameters(), lr=tr["lr"], weight_decay=tr["weight_decay"])
+    hp = cfg["presto"] if a.model == "presto" else tr   # Presto : réglages du papier (lr 3e-4, décroissance 0,05)
+    opt = torch.optim.AdamW([p for p in modele.parameters() if p.requires_grad], lr=hp["lr"], weight_decay=hp["weight_decay"])
     y_tr = torch.from_numpy(T["train"]["y"]).to(device)
     meilleur, etat, historique, debut = -1.0, None, [], time.time()
     for ep in range(1, (a.epochs or tr["epochs"]) + 1):
@@ -224,6 +238,7 @@ def main():
     p.add_argument("--epochs", type=int)
     p.add_argument("--sans-dates", action="store_true")
     p.add_argument("--sans-masque", action="store_true")
+    p.add_argument("--sans-preentrainement", action="store_true", help="Presto initialisé au hasard (ablation du pré-entraînement)")
     p.add_argument("--sans-ponderation", action="store_true", help="ablation : perte non pondérée par classe")
     p.add_argument("--max-echantillons", type=int, help="essai rapide : sous-échantillonne chaque ensemble")
     p.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])

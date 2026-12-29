@@ -91,6 +91,8 @@ python -m src.train --model transformer_temporel --sans-ponderation   # ablation
 python -m src.train --model fusion_precoce                       # fusion spectre + indices (NDVI, NDRE, NDWI)
 python -m src.train --model fusion_intermediaire
 python -m src.train --model fusion_tardive
+python -m src.train --model presto                               # réglage fin de Presto (modèle de fondation pré-entraîné)
+python -m src.train --model presto --sans-preentrainement        # même modèle initialisé au hasard
 python -m src.evaluation.resume                                  # tableau de toutes les expériences
 python -m src.evaluation.comparaison --a Experience_Transformer_Temporel --b Experience_Baseline_TempCNN
 python -m src.evaluation.robustesse                              # perte de macro-F1 quand on retire des dates (nuages simulés)
@@ -114,6 +116,7 @@ Les résultats sont écrits dans `results/<expérience>/` (métriques par graine
 | Perte de performance sans dates | `python -m src.evaluation.robustesse` (`results/Tableau_robustesse.md`) |
 | Figures de la fusion et de l'occlusion | `python -m src.evaluation.figures` (`results/figures/`) |
 | Explicabilité | `python -m src.evaluation.attention` (`results/figures/`), vérifiée par `python -m src.evaluation.occlusion` (`results/Tableau_occlusion.md`) |
+| Presto (bonus) | `python -m src.train --model presto` ; code et poids dans `third_party/presto/` (licence MIT) |
 | Fusion spectre–indices | `python -m src.train --model fusion_precoce` (ou `fusion_intermediaire`, `fusion_tardive`) |
 | Démonstration de soutenance | `python demo.py` (séries jamais vues, tuiles de test, depuis les données brutes) |
 | Exécution sur GPU | `notebooks/Execution_Colab.ipynb` |

@@ -24,3 +24,6 @@ model:
 rf:
   n_estimators: 300
   n_points_grille: 12   # nombre de dates sur lesquelles on interpole chaque bande
+presto:               # réglage fin de Presto (Tseng et al., 2023) : hyperparamètres du papier
+  lr: 0.0003
+  weight_decay: 0.05

@@ -70,3 +70,49 @@ def tenseurs(jeu, ensemble, stats, max_echantillons=None, stats_ind=None):
         ind = (indices_spectraux(jeu["x"][idx]) - stats_ind[0]) / stats_ind[1] * clair[..., None]
         sortie["ind"] = ind.astype(np.float32)
     return sortie
+
+
+def composites_mensuels(x, doy, clair):
+    """Séries brutes (N, T, 9) -> moyennes mensuelles (N, 12, 9), mois de septembre à août.
+
+    Chaque mois est la moyenne des dates claires du mois ; un mois sans date claire est comblé par interpolation
+    linéaire entre mois voisins (Presto exige le même nombre de jetons masqués pour tout le lot).
+    """
+    N, T, B = x.shape
+    jour = doy.astype(np.int64)
+    mois_cal = (np.datetime64("2017-09-01") + jour).astype("datetime64[M]").astype(int) % 12
+    etape = (mois_cal - 8) % 12
+    x = x.astype(np.float32)
+    moy, ok = np.zeros((N, 12, B), np.float32), np.zeros((N, 12), bool)
+    for k in range(12):
+        sel = clair & (etape == k)
+        n = sel.sum(1)
+        moy[:, k] = (x * sel[..., None]).sum(1) / np.maximum(n, 1)[:, None]
+        ok[:, k] = n > 0
+    grille = np.arange(12)
+    for i in np.where(~ok.all(1))[0]:
+        for b in range(B):
+            moy[i, :, b] = np.interp(grille, grille[ok[i]], moy[i, ok[i], b])
+    return moy
+
+
+def tenseurs_presto(jeu, ensemble, max_echantillons=None):
+    """Entrées de Presto : 12 mois x 17 canaux (S1, S2, ERA5, SRTM, NDVI), seuls les canaux S2 et NDVI sont renseignés.
+
+    Réflectances divisées par 10 000 (normalisation de Presto). La bande B8 n'existe pas dans TimeSen2Crop : son groupe est
+    masqué, et le NDVI est calculé avec B8A. Les groupes S1, ERA5, SRTM et Dynamic World sont masqués.
+    """
+    idx = jeu["indices"][ensemble]
+    if max_echantillons and len(idx) > max_echantillons:
+        idx = np.sort(np.random.default_rng(0).choice(idx, max_echantillons, replace=False))
+    m = composites_mensuels(jeu["x"][idx], jeu["doy"][idx], jeu["clair"][idx])
+    N = len(idx)
+    x = np.zeros((N, 12, 17), np.float32)
+    x[:, :, 2:8] = m[..., 0:6] / 1e4          # B2, B3, B4, B5, B6, B7
+    x[:, :, 9] = m[..., 6] / 1e4              # B8A
+    x[:, :, 10:12] = m[..., 7:9] / 1e4        # B11, B12
+    x[:, :, 16] = (m[..., 6] - m[..., 2]) / (m[..., 6] + m[..., 2] + 1e-6)
+    masque = np.ones((N, 12, 17), bool)
+    masque[:, :, [2, 3, 4, 5, 6, 7, 9, 10, 11, 16]] = False
+    return {"x": x, "doy": np.zeros((N, 12), np.float32), "cloud": masque, "pad": np.zeros((N, 12), bool),
+            "y": jeu["y"][idx], "idx": idx}

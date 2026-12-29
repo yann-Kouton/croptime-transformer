@@ -16,9 +16,9 @@ import time
 EXPERIENCES = ["--model rf", "--model tempcnn", "--model lstm", "--model transformer_standard",
                "--model transformer_temporel", "--model transformer_temporel --sans-masque",
                "--model transformer_temporel --sans-dates", "--model transformer_temporel --sans-dates --sans-masque",
-               "--model transformer_temporel --sans-ponderation", "--model fusion_precoce", "--model fusion_intermediaire", "--model fusion_tardive"]
+               "--model transformer_temporel --sans-ponderation", "--model presto", "--model presto --sans-preentrainement", "--model fusion_precoce", "--model fusion_intermediaire", "--model fusion_tardive"]
 BASELINES = ["Experience_Baseline_RandomForest", "Experience_Baseline_TempCNN", "Experience_Baseline_LSTM",
-             "Experience_Baseline_Transformer_Standard", "Experience_Ablation_Sans_Masque", "Experience_Ablation_Sans_Dates", "Experience_Ablation_Sans_Ponderation_Classes"]
+             "Experience_Baseline_Transformer_Standard", "Experience_Ablation_Sans_Masque", "Experience_Ablation_Sans_Dates", "Experience_Ablation_Sans_Ponderation_Classes", "Experience_Presto"]
 
 
 def lancer(module, *args):
@@ -55,6 +55,9 @@ def main():
     for f in ("Experience_Fusion_Precoce", "Experience_Fusion_Intermediaire", "Experience_Fusion_Tardive"):
         lancer("src.evaluation.comparaison", "--a", f, "--b", "Experience_Transformer_Temporel", "--ensemble", "test")
         lancer("src.evaluation.comparaison", "--a", f, "--b", "Experience_Transformer_Temporel", "--ensemble", "test_annee_suivante")
+    for e in ("Experience_Presto", "Experience_Presto_Sans_Preentrainement"):
+        for ens in ("test", "test_annee_suivante"):
+            lancer("src.evaluation.comparaison", "--a", e, "--b", "Experience_Transformer_Temporel", "--ensemble", ens)
     lancer("src.evaluation.robustesse")
     for ens in ("test", "test_annee_suivante"):
         lancer("src.evaluation.attention", "--exp", "Experience_Transformer_Temporel", "--seed", "0", "--ensemble", ens)

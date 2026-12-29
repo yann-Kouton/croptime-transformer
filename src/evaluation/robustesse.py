@@ -84,7 +84,7 @@ def main():
     stats = stats_normalisation(jeu)
     n_classes = len(jeu["classes"])
     exps = a.experiences or sorted(os.path.basename(d) for d in glob.glob("results/Experience_*")
-                                   if glob.glob(f"{d}/seed_*/model.pt") and not d.endswith("_essai"))
+                                   if glob.glob(f"{d}/seed_*/model.pt") and not d.endswith("_essai") and "Presto" not in d)   # Presto : entrées mensuelles, hors périmètre
     res = {}
     for exp in exps:
         arg = yaml.safe_load(open(f"results/{exp}/config_utilisee.yaml"))["arguments"]
