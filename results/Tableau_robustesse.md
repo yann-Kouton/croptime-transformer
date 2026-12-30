@@ -6,6 +6,8 @@
 | Experience_Ablation_Sans_Dates_Ni_Masque | test_annee_suivante | 0.785 | 0.768 | 0.743 | 0.713 | 0.615 | 7.2 pts | 16.9 pts |
 | Experience_Ablation_Sans_Masque | test | 0.822 | 0.802 | 0.775 | 0.745 | 0.645 | 7.7 pts | 17.7 pts |
 | Experience_Ablation_Sans_Masque | test_annee_suivante | 0.774 | 0.756 | 0.729 | 0.702 | 0.611 | 7.1 pts | 16.3 pts |
+| Experience_Ablation_Sans_Ponderation_Classes | test | 0.818 | 0.806 | 0.790 | 0.770 | 0.694 | 4.8 pts | 12.3 pts |
+| Experience_Ablation_Sans_Ponderation_Classes | test_annee_suivante | 0.808 | 0.798 | 0.780 | 0.759 | 0.690 | 4.9 pts | 11.8 pts |
 | Experience_Baseline_LSTM | test | 0.814 | 0.795 | 0.764 | 0.716 | 0.532 | 9.8 pts | 28.3 pts |
 | Experience_Baseline_LSTM | test_annee_suivante | 0.783 | 0.763 | 0.726 | 0.674 | 0.500 | 10.9 pts | 28.3 pts |
 | Experience_Baseline_TempCNN | test | 0.791 | 0.770 | 0.744 | 0.709 | 0.586 | 8.2 pts | 20.5 pts |
