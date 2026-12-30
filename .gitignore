@@ -8,6 +8,7 @@ data/processed/
 *.pth
 !models/best/*.pt
 !models/best/*.pth
+!third_party/presto/default_model.pt
 results/*.npy
 .DS_Store
 livrables.md
