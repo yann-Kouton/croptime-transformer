@@ -59,7 +59,7 @@ python reproduire_tout.py --verifier                    # contrôle rapide de l'
 python reproduire_tout.py                               # reproduction complète des tableaux et des figures
 ```
 
-- La reproduction complète dure environ 1 heure 15 sur un GPU Tesla T4 (temps mesurés sur Colab) et bien plus sur processeur seul.
+- La reproduction complète dure environ 1 h 45 sur un GPU Tesla T4 (temps mesurés sur Colab) et bien plus sur processeur seul.
 - Sur GPU, les résultats peuvent différer de quelques millièmes de ceux du rapport.
 - **Le fichier `.npz` fourni est celui utilisé pour tous les résultats du rapport.** Reconstruit depuis les données brutes (`python -m src.data.build_dataset ...`), le sous-échantillon est maintenant tiré dans un ordre fixe (graine 0), donc reproductible d'une machine à l'autre ; mais le fichier fourni a été construit avant cet ajustement : une reconstruction peut en différer légèrement, et ses résultats aussi.
 - Versions des bibliothèques de l'exécution du rapport : `requirements.txt` et `results/*/environnement.json`.

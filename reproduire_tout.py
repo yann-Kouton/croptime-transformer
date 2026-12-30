@@ -1,7 +1,7 @@
 """Refait toutes les expériences du rapport, dans l'ordre, puis les tableaux.
 
   python reproduire_tout.py --verifier   # contrôle rapide de l'installation (quelques minutes au plus)
-  python reproduire_tout.py              # reproduction complète (environ 1 heure 15 sur un GPU T4)
+  python reproduire_tout.py              # reproduction complète (environ 1 h 45 sur un GPU T4)
 
 Prérequis : data/processed/timesen2crop_sub.npz (fourni dans l'archive) ; sinon le construire depuis les
 données brutes avec `python -m src.data.build_dataset --sources data/raw/TimeSen2Crop`.
